@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FPL Assistant</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <h1>FPL Assistant</h1>
+
+  <div class="filters">
+    <select id="position" aria-label="Position">
+      <option value="">All positions</option>
+      <option value="GKP">Goalkeepers</option>
+      <option value="DEF">Defenders</option>
+      <option value="MID">Midfielders</option>
+      <option value="FWD">Forwards</option>
+    </select>
+    <input id="max-price" type="number" step="0.5" min="0" placeholder="Max price (£m)" aria-label="Max price">
+    <select id="sort-by" aria-label="Sort by">
+      <option value="points">Sort by points</option>
+      <option value="form">Sort by form</option>
+      <option value="value">Sort by value</option>
+      <option value="price">Sort by price</option>
+    </select>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Team</th><th>Pos</th><th>Price</th><th>Points</th><th>Form</th><th>Value</th></tr>
+    </thead>
+    <tbody id="players"></tbody>
+  </table>
+
+  <div class="pages">
+    <button id="prev">Previous</button>
+    <span id="page-info"></span>
+    <button id="next">Next</button>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

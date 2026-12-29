@@ -4,8 +4,11 @@ from api import get_bootstrap_data, get_player_history, get_fixtures
 from database import create_tables, add_to_watchlist, get_watchlist, remove_from_watchlist
 from pydantic import BaseModel, Field
 from rag import query_fpl_assistant, build_fixtures_text
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="FPL Assistant API")
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Load data on startup
 def load_data():
@@ -34,9 +37,9 @@ def format_player(player, positions, teams):
 # Setup database
 create_tables()
 
-@app.get("/")
-def root():
-    return {"message": "Welcome to FPL Assistant API"}
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse("static/index.html")
 
 @app.get("/players")
 def get_players(
