@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from api import get_bootstrap_data, get_player_history
 from database import create_tables, add_to_watchlist, get_watchlist, remove_from_watchlist
 from pydantic import BaseModel
@@ -13,6 +13,22 @@ def load_data():
     teams = {t['id']: t['name'] for t in data['teams']}
     return players, positions, teams
 
+def format_player(player, positions, teams):
+    price = player['now_cost'] / 10
+    points = player['total_points']
+    return {
+        "id": player['id'],
+        "name": f"{player['first_name']} {player['second_name']}",
+        "team": teams[player['team']],
+        "position": positions[player['element_type']],
+        "price": price,
+        "points": points,
+        "form": float(player['form']),
+        "value": round(points / price, 1) if price > 0 else 0,
+        "status": player['status'],
+        "news": player['news']
+    }
+
 # Setup database
 create_tables()
 
@@ -21,71 +37,37 @@ def root():
     return {"message": "Welcome to FPL Assistant API"}
 
 @app.get("/players")
-def get_players(position: str = None, max_price: float = None, sort_by: str = None):
+def get_players(
+    position: str = None,
+    max_price: float = None,
+    sort_by: str = None,
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0)
+):
     players, positions, teams = load_data()
-    filtered = []
+    results = [format_player(p, positions, teams) for p in players]
 
-    for player in players:
-        name = f"{player['first_name']} {player['second_name']}"
-        position_name = positions[player['element_type']]
-        price_value = player['now_cost'] / 10
-        team = teams[player['team']]
-        points = player['total_points']
-        value = round(points / price_value, 1) if price_value > 0 else 0
+    if position:
+        results = [p for p in results if p['position'] == position.upper()]
+    if max_price is not None:
+        results = [p for p in results if p['price'] <= max_price]
+    if sort_by in ("points", "price", "value", "form"):
+        results.sort(key=lambda p: p[sort_by], reverse=True)
 
-        if position and position_name != position.upper():
-            continue
-        if max_price and price_value > max_price:
-            continue
-
-        filtered.append({
-            "id": player['id'],
-            "name": name,
-            "team": team,
-            "position": position_name,
-            "price": price_value,
-            "points": points,
-            "value": value
-        })
-
-    if sort_by == "points":
-        filtered.sort(key=lambda x: x['points'], reverse=True)
-    elif sort_by == "price":
-        filtered.sort(key=lambda x: x['price'], reverse=True)
-    elif sort_by == "value":
-        filtered.sort(key=lambda x: x['value'], reverse=True)
-
-    return {"count": len(filtered), "players": filtered}
+    return {
+        "total": len(results),
+        "limit": limit,
+        "offset": offset,
+        "players": results[offset:offset + limit]
+    }
 
 @app.get("/players/top")
-def get_top_players(position: str, limit: int = 10):
+def get_top_players(position: str, limit: int = Query(10, ge=1, le=100)):
     players, positions, teams = load_data()
-    filtered = []
-
-    for player in players:
-        position_name = positions[player['element_type']]
-        if position_name != position.upper():
-            continue
-
-        name = f"{player['first_name']} {player['second_name']}"
-        price_value = player['now_cost'] / 10
-        team = teams[player['team']]
-        points = player['total_points']
-        value = round(points / price_value, 1) if price_value > 0 else 0
-
-        filtered.append({
-            "id": player['id'],
-            "name": name,
-            "team": team,
-            "position": position_name,
-            "price": price_value,
-            "points": points,
-            "value": value
-        })
-
-    filtered.sort(key=lambda x: x['points'], reverse=True)
-
-    return {"position": position.upper(), "players": filtered[:limit]}
+    results = [format_player(p, positions, teams) for p in players]
+    results = [p for p in results if p['position'] == position.upper()]
+    results.sort(key=lambda p: p['points'], reverse=True)
+    return {"position": position.upper(), "players": results[:limit]}
 
 class WatchlistPlayer (BaseModel):
     player_id: int
@@ -124,30 +106,21 @@ def remove_player_from_watchlist(player_id: int, player_name: str):
 @app.get("/players/search")
 def search_players(name: str):
     players, positions, teams = load_data()
-    results = []
+    results = [format_player(p, positions, teams) for p in players]
+    results = [p for p in results if name.lower() in p['name'].lower()]
 
-    for player in players:
-        full_name = f"{player['first_name']} {player['second_name']}"
-        if name.lower() in full_name.lower():
-            position_name = positions[player['element_type']]
-            price_value = player['now_cost'] / 10
-            team = teams[player['team']]
-            points = player['total_points']
-            value = round(points / price_value, 1) if price_value > 0 else 0
-
-            results.append({
-                "id": player['id'],
-                "name": full_name,
-                "team": team,
-                "position": position_name,
-                "price": price_value,
-                "points": points,
-                "value": value
-            })
-        if not results:
-            raise HTTPException(status_code=404, detail=f"No players found matching '{name}")
+    if not results:
+        raise HTTPException(status_code=404, detail=f"No players found matching '{name}'")
 
     return {"count": len(results), "players": results}
+
+@app.get("/players/{player_id}")
+def get_player(player_id: int):
+    players, positions, teams = load_data()
+    for player in players:
+        if player['id'] == player_id:
+            return format_player(player, positions, teams)
+    raise HTTPException(status_code=404, detail=f"Player with ID {player_id} not found")
 
 @app.get("/players/{player_id}/history")
 def get_history(player_id: int):
