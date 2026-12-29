@@ -1,5 +1,5 @@
-from api import get_bootstrap_data
-from rag import load_players_into_chroma, query_fpl_assistant
+from api import get_bootstrap_data, get_fixtures
+from rag import load_players_into_chroma, query_fpl_assistant, build_fixtures_text
 from database import create_tables
 from actions import (
     search_players,
@@ -15,6 +15,7 @@ data = get_bootstrap_data()
 players = data['elements']
 positions = {t['id']: t['singular_name_short'] for t in data['element_types']}
 teams = {t['id']: t['name'] for t in data['teams']}
+fixtures_text = build_fixtures_text(get_fixtures(), teams)
 
 # Load into ChromaDB
 load_players_into_chroma(players, positions, teams)
@@ -50,7 +51,7 @@ while True:
         player_history(players, positions, teams)
     elif choice == "7":
         question = input("Ask your FPL assistant: ")
-        answer = query_fpl_assistant(question, players, positions, teams)
+        answer = query_fpl_assistant(question, players, positions, teams, fixtures_text)
         print(f"\n(~O_O~) {answer}")
     elif choice == "8":
         print("Goodbye!")

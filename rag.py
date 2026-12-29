@@ -28,7 +28,7 @@ def build_player_doc(player, positions, teams):
     status = STATUS_MAP.get(player['status'], 'Unknown')
     news = player['news'] or 'No injury news'
     
-    return f"{name} plays as {position} for {team}. Price: £{price}m. Total points: {points}. Value: {value} points per £1m. Status: {status}. News: {news}."
+    return f"{name} plays as {position} for {team}. Price: £{price}m. Total points: {points}. Form: {player['form']}. Value: {value} points per £1m. Status: {status}. News: {news}."
 
 def filter_players(question, players, positions, teams, limit=20):
     q = question.lower()
@@ -50,7 +50,7 @@ def filter_players(question, players, positions, teams, limit=20):
     if wanted_teams:
         matches = [p for p in matches if p['team'] in wanted_teams]
 
-    # Price, e.g. "under £8m"
+    # Price
     price = re.search(r'(?:under|below|less than)\s*£?(\d+(?:\.\d+)?)', q)
     if price:
         matches = [p for p in matches if p['now_cost'] / 10 <= float(price.group(1))]
@@ -61,7 +61,9 @@ def filter_players(question, players, positions, teams, limit=20):
         matches = [p for p in matches if p['status'] in statuses]
 
     # Best players first
-    if any(w in q for w in ['value', 'cheap', 'budget']):
+    if re.search(r'\b(form|hot)\b', q):
+        matches = sorted(matches, key=lambda p: float(p['form']), reverse=True)
+    elif any(w in q for w in ['value', 'cheap', 'budget']):
         matches = sorted(matches, key=lambda p: p['total_points'] / p['now_cost'], reverse=True)
     else:
         matches = sorted(matches, key=lambda p: p['total_points'], reverse=True)
@@ -73,6 +75,27 @@ def filter_players(question, players, positions, teams, limit=20):
 
     return (named + others)[:limit]
 
+def build_fixtures_text(fixtures, teams, num_games=5):
+    upcoming = {team_id: [] for team_id in teams}
+
+    for f in fixtures:
+        if f['event'] is None:  # postponed, no gameweek yet
+            continue
+        home, away = f['team_h'], f['team_a']
+        upcoming[home].append((f['event'], f"{teams[away]} at home", f['team_h_difficulty']))
+        upcoming[away].append((f['event'], f"{teams[home]} away", f['team_a_difficulty']))
+
+    rows = []
+    for team_id, games in upcoming.items():
+        games = sorted(games)[:num_games]
+        if not games:
+            continue
+        average = sum(g[2] for g in games) / len(games)
+        details = ", ".join(f"{opponent} (difficulty {difficulty})" for _, opponent, difficulty in games)
+        rows.append((average, f"{teams[team_id]}: average {average:.1f} | {details}"))
+
+    rows.sort()
+    return "\n".join(text for _, text in rows)
 
 def load_players_into_chroma(players, positions, teams):
     documents = [build_player_doc(p, positions, teams) for p in players]
@@ -80,7 +103,7 @@ def load_players_into_chroma(players, positions, teams):
     collection.add(documents=documents, ids=ids)
     print(f"✅ Loaded {len(documents)} players into ChromaDB")
 
-def query_fpl_assistant(question: str, players=None, positions=None, teams=None):
+def query_fpl_assistant(question: str, players=None, positions=None, teams=None, fixtures_text=""):
     if players and positions and teams:
         selected = filter_players(question, players, positions, teams)
         context = "\n".join(build_player_doc(p, positions, teams) for p in selected)
@@ -101,9 +124,13 @@ Use the following player data to answer the question.
 Player data:
 {context}
 
+Next 5 fixtures per team, easiest first (difficulty 1 = easy, 5 = hard).
+Each row is from that team's point of view. Only use a team's own row when describing its fixtures:
+{fixtures_text}
+
 Question: {question}
 
-Give a helpful, concise answer based on the data provided."""
+Answer in under 150 words, based only on the data provided."""
             }
         ]
     )
