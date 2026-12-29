@@ -1,5 +1,5 @@
 from api import get_bootstrap_data, get_fixtures
-from rag import load_players_into_chroma, query_fpl_assistant, build_fixtures_text
+from rag import query_fpl_assistant, build_fixtures_text
 from database import create_tables
 from actions import (
     search_players,
@@ -16,9 +16,6 @@ players = data['elements']
 positions = {t['id']: t['singular_name_short'] for t in data['element_types']}
 teams = {t['id']: t['name'] for t in data['teams']}
 fixtures_text = build_fixtures_text(get_fixtures(), teams)
-
-# Load into ChromaDB
-load_players_into_chroma(players, positions, teams)
 
 # Setup database
 create_tables()
