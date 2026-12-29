@@ -46,6 +46,13 @@ uvicorn app:app --reload
 | GET | /watchlist | View watchlist |
 | POST | /watchlist | Add player to watchlist |
 | DELETE | /watchlist/{id} | Remove player from watchlist |
+| GET | /players/{id} | Get one player's details |
+| POST | /ask | Ask the AI assistant a question |
 
 ## Data
 Live data pulled from the official FPL API — no authentication required.
+
+## AI Assistant
+- Filters players by position, team, price, availability and form before calling Claude
+- Adds injury news and upcoming fixture difficulty
+- Costs about $0.0005 per question, down from 3-5 cents when every player was sent
