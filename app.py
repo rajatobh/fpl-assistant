@@ -1,4 +1,5 @@
 import anthropic
+import unicodedata
 from fastapi import FastAPI, HTTPException, Query
 from api import get_bootstrap_data, get_player_history, get_fixtures
 from database import create_tables, add_to_watchlist, get_watchlist, remove_from_watchlist
@@ -35,6 +36,11 @@ def format_player(player, positions, teams):
         "news": player['news']
     }
 
+def normalize(text):
+    text = text.casefold().translate(str.maketrans({"ø": "o", "ł": "l", "đ": "d"}))
+    text = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in text if not unicodedata.combining(c))
+
 # Setup database
 create_tables()
 
@@ -44,6 +50,7 @@ def home():
 
 @app.get("/players")
 def get_players(
+    name: str = None,
     position: str = None,
     max_price: float = None,
     sort_by: str = None,
@@ -54,6 +61,8 @@ def get_players(
     players, positions, teams = load_data()
     results = [format_player(p, positions, teams) for p in players]
 
+    if name:
+        results = [p for p in results if normalize(name) in normalize(p['name'])]
     if position:
         results = [p for p in results if p['position'] == position.upper()]
     if max_price is not None:

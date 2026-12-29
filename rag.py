@@ -1,4 +1,3 @@
-# import chromadb
 import anthropic
 import os
 import re
@@ -7,8 +6,6 @@ from dotenv import load_dotenv
 load_dotenv()
 
 client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
-# chroma_client = chromadb.Client()
-# collection = chroma_client.create_collection(name="fpl_players")
 
 STATUS_MAP = {
     'a': 'Available',
@@ -97,19 +94,6 @@ def build_fixtures_text(fixtures, teams, num_games=5):
     rows.sort()
     return "\n".join(text for _, text in rows)
 
-# def load_players_into_chroma(players, positions, teams):
-#     documents = [build_player_doc(p, positions, teams) for p in players]
-#     ids = [str(p['id']) for p in players]
-#     collection.add(documents=documents, ids=ids)
-#     print(f"✅ Loaded {len(documents)} players into ChromaDB")
-
-# def query_fpl_assistant(question: str, players=None, positions=None, teams=None, fixtures_text=""):
-    # if players and positions and teams:
-    #     selected = filter_players(question, players, positions, teams)
-    #     context = "\n".join(build_player_doc(p, positions, teams) for p in selected)
-    # else:
-    #     results = collection.query(query_texts=[question], n_results=20)
-    #     context = "\n".join(results['documents'][0])
 def query_fpl_assistant(question, players, positions, teams, fixtures_text=""):
     selected = filter_players(question, players, positions, teams)
     context = "\n".join(build_player_doc(p, positions, teams) for p in selected)

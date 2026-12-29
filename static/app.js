@@ -5,6 +5,7 @@ const position = document.getElementById("position");
 const maxPrice = document.getElementById("max-price");
 const sortBy = document.getElementById("sort-by");
 const order = document.getElementById("order");
+const nameSearch = document.getElementById("name");
 const prev = document.getElementById("prev");
 const next = document.getElementById("next");
 const pageInfo = document.getElementById("page-info");
@@ -13,6 +14,7 @@ async function loadPlayers() {
   const params = new URLSearchParams({ limit: LIMIT, offset, sort_by: sortBy.value, order: order.value });
   if (position.value) params.set("position", position.value);
   if (maxPrice.value) params.set("max_price", maxPrice.value);
+  if (nameSearch.value.trim()) params.set("name", nameSearch.value.trim());
 
   const response = await fetch(`/players?${params}`);
   if (!response.ok) {
@@ -59,5 +61,11 @@ for (const filter of [position, maxPrice, sortBy, order]) {
 }
 prev.addEventListener("click", () => { offset -= LIMIT; loadPlayers(); });
 next.addEventListener("click", () => { offset += LIMIT; loadPlayers(); });
+
+let searchTimer;
+nameSearch.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { offset = 0; loadPlayers(); }, 300);
+});
 
 loadPlayers();
