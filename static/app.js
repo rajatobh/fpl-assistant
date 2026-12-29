@@ -23,10 +23,28 @@ async function loadPlayers() {
 
   const tbody = document.getElementById("players");
   tbody.innerHTML = "";
+  const sortedColumn = { price: 3, points: 4, form: 5, value: 6 }[sortBy.value];
+
   for (const p of data.players) {
     const row = tbody.insertRow();
-    for (const value of [p.name, p.team, p.position, `£${p.price}m`, p.points, p.form, p.value]) {
+    const values = [
+      p.name, p.team, "", `£${p.price.toFixed(1)}m`,
+      p.points, p.form.toFixed(1), p.value.toFixed(1)
+    ];
+    for (const value of values) {
       row.insertCell().textContent = value;
+    }
+    row.cells[sortedColumn].classList.add("sorted");
+
+    const badge = document.createElement("span");
+    badge.className = `badge ${p.position}`;
+    badge.textContent = p.position;
+    row.cells[2].append(badge);
+
+    if (p.status !== "a" && p.news) {
+      const news = document.createElement("small");
+      news.textContent = `⚠ ${p.news}`;
+      row.cells[0].append(news);
     }
   }
 

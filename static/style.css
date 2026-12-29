@@ -77,5 +77,32 @@ tbody tr:hover { background: var(--border); }
 /* Price, points, form, value */
 th:nth-child(n+4), td:nth-child(n+4) { text-align: right; }
 
-/* Points */
-td:nth-child(5) { color: var(--gold); font-weight: 700; }
+/* The column you're sorting by */
+.sorted { color: var(--gold); font-weight: 700; }
+
+/* Injury and availability news */
+td small { display: block; max-width: 320px; margin-top: 0.2rem; color: var(--gold); white-space: normal; }
+
+.badge {
+  display: inline-block;
+  min-width: 3.2rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+.GKP { color: var(--muted); }
+.DEF { color: var(--text); }
+.MID { color: var(--green); }
+.FWD { color: var(--gold); }
+
+/* Dropdown arrow with proper spacing */
+select {
+  appearance: none;
+  padding-right: 2.4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%239DB3AA' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+}
