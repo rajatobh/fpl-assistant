@@ -1,7 +1,9 @@
+import anthropic
 from fastapi import FastAPI, HTTPException, Query
-from api import get_bootstrap_data, get_player_history
+from api import get_bootstrap_data, get_player_history, get_fixtures
 from database import create_tables, add_to_watchlist, get_watchlist, remove_from_watchlist
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from rag import query_fpl_assistant, build_fixtures_text
 
 app = FastAPI(title="FPL Assistant API")
 
@@ -146,3 +148,17 @@ def get_history(player_id: int):
         "total_points": total_points,
         "history": result
     }
+class Question(BaseModel):
+    question: str = Field(min_length=3, max_length=300)
+
+@app.post("/ask")
+def ask_assistant(body: Question):
+    players, positions, teams = load_data()
+    fixtures_text = build_fixtures_text(get_fixtures(), teams)
+
+    try:
+        answer = query_fpl_assistant(body.question, players, positions, teams, fixtures_text)
+    except anthropic.APIError:
+        raise HTTPException(status_code=502, detail="The AI assistant is unavailable, try again later")
+
+    return {"question": body.question, "answer": answer}
