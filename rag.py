@@ -89,8 +89,9 @@ def query_fpl_assistant(question: str, players=None, positions=None, teams=None)
         context = "\n".join(results['documents'][0])
 
     message = client.messages.create(
-        model="claude-haiku-4-5-20251001",
-        max_tokens=300,
+        model="claude-haiku-5-5",
+        max_tokens=500,
+        thinking={"type": "disabled"}
         messages=[
             {
                 "role": "user",
@@ -107,7 +108,7 @@ Give a helpful, concise answer based on the data provided."""
         ]
     )
     usage = message.usage
-    cost = (usage.input_tokens * 1 + usage.output_tokens * 5) / 1_000_000
+    cost = (usage.input_tokens * 0.10 + usage.output_tokens * 0.50) / 1_000_000
     print(f"[{usage.input_tokens} in, {usage.output_tokens} out, ${cost:.4f}]")
         
     return message.content[0].text
