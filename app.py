@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from rag import query_fpl_assistant, build_fixtures_text
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from typing import Literal
 
 app = FastAPI(title="FPL Assistant API")
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -46,6 +47,7 @@ def get_players(
     position: str = None,
     max_price: float = None,
     sort_by: str = None,
+    order: Literal["asc", "desc"] = "desc",
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0)
 ):
@@ -57,7 +59,7 @@ def get_players(
     if max_price is not None:
         results = [p for p in results if p['price'] <= max_price]
     if sort_by in ("points", "price", "value", "form"):
-        results.sort(key=lambda p: p[sort_by], reverse=True)
+        results.sort(key=lambda p: p[sort_by], reverse=(order == "desc"))
 
     return {
         "total": len(results),

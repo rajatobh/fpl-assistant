@@ -4,12 +4,13 @@ let offset = 0;
 const position = document.getElementById("position");
 const maxPrice = document.getElementById("max-price");
 const sortBy = document.getElementById("sort-by");
+const order = document.getElementById("order");
 const prev = document.getElementById("prev");
 const next = document.getElementById("next");
 const pageInfo = document.getElementById("page-info");
 
 async function loadPlayers() {
-  const params = new URLSearchParams({ limit: LIMIT, offset, sort_by: sortBy.value });
+  const params = new URLSearchParams({ limit: LIMIT, offset, sort_by: sortBy.value, order: order.value });
   if (position.value) params.set("position", position.value);
   if (maxPrice.value) params.set("max_price", maxPrice.value);
 
@@ -35,7 +36,7 @@ async function loadPlayers() {
   next.disabled = last >= data.total;
 }
 
-for (const filter of [position, maxPrice, sortBy]) {
+for (const filter of [position, maxPrice, sortBy, order]) {
   filter.addEventListener("change", () => { offset = 0; loadPlayers(); });
 }
 prev.addEventListener("click", () => { offset -= LIMIT; loadPlayers(); });

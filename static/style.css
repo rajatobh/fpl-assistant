@@ -1,5 +1,81 @@
-body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-.filters, .pages { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1rem 0; }
-select, input, button { font: inherit; padding: 0.5rem; }
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd; }
+:root {
+  --bg: #101C1A;
+  --surface: #1D302B;
+  --green: #35C98A;
+  --gold: #F0C75E;
+  --text: #E8F0EC;
+  --muted: #9DB3AA;
+  --border: #2C453E;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: dark;
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  padding-left: 0.75rem;
+  border-left: 5px solid var(--green);
+}
+
+.filters, .pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+
+.pages { justify-content: center; color: var(--muted); }
+
+select, input, button {
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+input::placeholder { color: var(--muted); }
+
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+button {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--bg);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover { filter: brightness(1.1); }
+button:disabled { background: var(--surface); border-color: var(--border); color: var(--muted); cursor: default; filter: none; }
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.75rem 1rem; text-align: left; white-space: nowrap; }
+th { color: var(--green); font-size: 0.85rem; border-bottom: 2px solid var(--green); }
+td { border-bottom: 1px solid var(--border); }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--border); }
+
+/* Price, points, form, value */
+th:nth-child(n+4), td:nth-child(n+4) { text-align: right; }
+
+/* Points */
+td:nth-child(5) { color: var(--gold); font-weight: 700; }

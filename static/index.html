@@ -24,14 +24,20 @@
       <option value="value">Sort by value</option>
       <option value="price">Sort by price</option>
     </select>
+    <select id="order" aria-label="Order">
+      <option value="desc">High to low</option>
+      <option value="asc">Low to high</option>
+    </select>
   </div>
 
+<div class="table-wrap">  
   <table>
     <thead>
       <tr><th>Name</th><th>Team</th><th>Pos</th><th>Price</th><th>Points</th><th>Form</th><th>Value</th></tr>
     </thead>
     <tbody id="players"></tbody>
   </table>
+</div>
 
   <div class="pages">
     <button id="prev">Previous</button>
