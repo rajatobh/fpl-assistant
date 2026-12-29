@@ -6,10 +6,12 @@ from pydantic import BaseModel
 app = FastAPI(title="FPL Assistant API")
 
 # Load data on startup
-data = get_bootstrap_data()
-players = data['elements']
-positions = {t['id']: t['singular_name_short'] for t in data['element_types']}
-teams = {t['id']: t['name'] for t in data['teams']}
+def load_data():
+    data = get_bootstrap_data()
+    players = data['elements']
+    positions = {t['id']: t['singular_name_short'] for t in data['element_types']}
+    teams = {t['id']: t['name'] for t in data['teams']}
+    return players, positions, teams
 
 # Setup database
 create_tables()
@@ -20,6 +22,7 @@ def root():
 
 @app.get("/players")
 def get_players(position: str = None, max_price: float = None, sort_by: str = None):
+    players, positions, teams = load_data()
     filtered = []
 
     for player in players:
@@ -56,6 +59,7 @@ def get_players(position: str = None, max_price: float = None, sort_by: str = No
 
 @app.get("/players/top")
 def get_top_players(position: str, limit: int = 10):
+    players, positions, teams = load_data()
     filtered = []
 
     for player in players:
@@ -119,6 +123,7 @@ def remove_player_from_watchlist(player_id: int, player_name: str):
 
 @app.get("/players/search")
 def search_players(name: str):
+    players, positions, teams = load_data()
     results = []
 
     for player in players:
