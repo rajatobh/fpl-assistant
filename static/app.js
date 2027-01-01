@@ -79,7 +79,8 @@ async function loadPlayers() {
     for (const { opponent, venue, difficulty } of p.fixtures) {
       const fixture = document.createElement("span");
       fixture.className = `fixture d${difficulty}`;
-      fixture.textContent = `${opponent}\n${venue} · ${difficulty}`;
+      fixture.textContent = `${opponent}\n(${venue})`;
+      fixture.title = `Difficulty ${difficulty} of 5`;
       fixtureList.append(fixture);
     }
     row.insertCell().append(fixtureList);
