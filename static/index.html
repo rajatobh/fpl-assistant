@@ -8,12 +8,27 @@
 </head>
 <body>
   <h1>FPL Assistant</h1>
-  <section class="chat">
-    <h2>Ask the Assistant</h2>
+    <section class="chat">
+    <header class="chat-header">
+      <span class="avatar" aria-hidden="true">⚽</span>
+      <div>
+        <h2>Ask the assistant</h2>
+        <p>Form, fixtures, injuries and value picks</p>
+      </div>
+    </header>
+
     <div id="messages" aria-live="polite"></div>
+
+    <div id="suggestions">
+      <button type="button" class="chip">Who is in the best form?</button>
+      <button type="button" class="chip">Best value defenders under £5m</button>
+      <button type="button" class="chip">Which teams have the easiest fixtures?</button>
+      <button type="button" class="chip">Which midfielders are injured?</button>
+    </div>
+
     <form id="chat-form">
-        <input id="question" minlength="3" maxlength="300" required autocomplete="off"
-            placeholder="Ask a question" aria-label="Your question">
+      <input id="question" minlength="3" maxlength="300" required autocomplete="off"
+             placeholder="Ask a question" aria-label="Your question">
       <button id="ask">Ask</button>
     </form>
   </section>

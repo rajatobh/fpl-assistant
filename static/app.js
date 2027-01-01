@@ -75,6 +75,7 @@ const chatForm = document.getElementById("chat-form");
 const questionInput = document.getElementById("question");
 const askButton = document.getElementById("ask");
 const messages = document.getElementById("messages");
+const suggestions = document.getElementById("suggestions");
 
 function addMessage(text, type) {
   const message = document.createElement("p");
@@ -88,10 +89,12 @@ function addMessage(text, type) {
 chatForm.addEventListener("submit", async (event) => {
   event.preventDefault(); // stops the page reloading
   const question = questionInput.value.trim();
-  if (question.length < 3) return;
+  if (question.length < 3 || askButton.disabled) return;
 
+  suggestions.hidden = true;
   addMessage(question, "user");
-  const reply = addMessage("Thinking...", "assistant");
+  const reply = addMessage("", "assistant");
+  reply.innerHTML = '<span class="typing" role="img" aria-label="Thinking"><i></i><i></i><i></i></span>';
   questionInput.value = "";
   askButton.disabled = true;
 
@@ -111,3 +114,10 @@ chatForm.addEventListener("submit", async (event) => {
   askButton.disabled = false;
   messages.scrollTop = messages.scrollHeight;
 });
+
+for (const chip of document.querySelectorAll(".chip")) {
+  chip.addEventListener("click", () => {
+    questionInput.value = chip.textContent;
+    chatForm.requestSubmit();
+  });
+}
