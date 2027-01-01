@@ -49,7 +49,7 @@ async function loadPlayers() {
   tbody.innerHTML = "";
   const sortedColumn = { price: 3, points: 4, form: 5, value: 6 }[sortBy.value];
 
-  for (const p of data.players) {
+    for (const p of data.players) {
     const row = tbody.insertRow();
     const values = [
       p.name, p.team, "", `£${p.price.toFixed(1)}m`,
@@ -60,27 +60,31 @@ async function loadPlayers() {
     }
     row.cells[sortedColumn].classList.add("sorted");
 
+    // Position badge
     const badge = document.createElement("span");
     badge.className = `badge ${p.position}`;
     badge.textContent = p.position;
     row.cells[2].append(badge);
+
+    // Team kit dot
     const [first, second] = TEAM_COLORS[p.team] ?? ["#9DB3AA", "#9DB3AA"];
     const kit = document.createElement("span");
     kit.className = "kit";
     kit.style.background = `linear-gradient(90deg, ${first} 50%, ${second} 50%)`;
     row.cells[1].prepend(kit);
-    const nextCell = row.insertCell();
-    
-    if (p.next_fixture) {
-      const { opponent, venue, difficulty } = p.next_fixture;
+
+    // Next 5 fixtures
+    const fixtureList = document.createElement("div");
+    fixtureList.className = "fixtures";
+    for (const { opponent, venue, difficulty } of p.fixtures) {
       const fixture = document.createElement("span");
       fixture.className = `fixture d${difficulty}`;
-      fixture.textContent = `${opponent} (${venue}) ${difficulty}`;
-      nextCell.append(fixture);
-    } else {
-      nextCell.textContent = "-";
+      fixture.textContent = `${opponent}\n${venue} · ${difficulty}`;
+      fixtureList.append(fixture);
     }
+    row.insertCell().append(fixtureList);
 
+    // Injury news
     if (p.status !== "a" && p.news) {
       const news = document.createElement("small");
       news.textContent = `⚠ ${p.news}`;

@@ -20,17 +20,19 @@ def load_data():
     teams = {t['id']: t['name'] for t in data['teams']}
     return players, positions, teams
 
-def load_next_fixtures(teams):
-    next_fixtures = {}
+def load_upcoming_fixtures(teams, num_games=5):
+    short_names = {t['id']: t['short_name'] for t in get_bootstrap_data()['teams']}
+    upcoming = {name: [] for name in teams.values()}
+
     scheduled = [f for f in get_fixtures() if f['event'] is not None]
     scheduled.sort(key=lambda f: (f['event'], f['kickoff_time'] or ""))
 
     for f in scheduled:
-        home, away = teams[f['team_h']], teams[f['team_a']]
-        next_fixtures.setdefault(home, {"opponent": away, "venue": "H", "difficulty": f['team_h_difficulty']})
-        next_fixtures.setdefault(away, {"opponent": home, "venue": "A", "difficulty": f['team_a_difficulty']})
+        home, away = f['team_h'], f['team_a']
+        upcoming[teams[home]].append({"opponent": short_names[away], "venue": "H", "difficulty": f['team_h_difficulty']})
+        upcoming[teams[away]].append({"opponent": short_names[home], "venue": "A", "difficulty": f['team_a_difficulty']})
 
-    return next_fixtures
+    return {team: games[:num_games] for team, games in upcoming.items()}
 
 def format_player(player, positions, teams):
     price = player['now_cost'] / 10
@@ -83,9 +85,9 @@ def get_players(
         results.sort(key=lambda p: p[sort_by], reverse=(order == "desc"))
 
     page = results[offset:offset + limit]
-    next_fixtures = load_next_fixtures(teams)
+    upcoming = load_upcoming_fixtures(teams)
     for p in page:
-        p["next_fixture"] = next_fixtures.get(p["team"])
+        p["fixtures"] = upcoming[p["team"]]
 
     return {
         "total": len(results),
