@@ -20,6 +20,18 @@ def load_data():
     teams = {t['id']: t['name'] for t in data['teams']}
     return players, positions, teams
 
+def load_next_fixtures(teams):
+    next_fixtures = {}
+    scheduled = [f for f in get_fixtures() if f['event'] is not None]
+    scheduled.sort(key=lambda f: (f['event'], f['kickoff_time'] or ""))
+
+    for f in scheduled:
+        home, away = teams[f['team_h']], teams[f['team_a']]
+        next_fixtures.setdefault(home, {"opponent": away, "venue": "H", "difficulty": f['team_h_difficulty']})
+        next_fixtures.setdefault(away, {"opponent": home, "venue": "A", "difficulty": f['team_a_difficulty']})
+
+    return next_fixtures
+
 def format_player(player, positions, teams):
     price = player['now_cost'] / 10
     points = player['total_points']
@@ -70,11 +82,16 @@ def get_players(
     if sort_by in ("points", "price", "value", "form"):
         results.sort(key=lambda p: p[sort_by], reverse=(order == "desc"))
 
+    page = results[offset:offset + limit]
+    next_fixtures = load_next_fixtures(teams)
+    for p in page:
+        p["next_fixture"] = next_fixtures.get(p["team"])
+
     return {
         "total": len(results),
         "limit": limit,
         "offset": offset,
-        "players": results[offset:offset + limit]
+        "players": page
     }
 
 @app.get("/players/top")

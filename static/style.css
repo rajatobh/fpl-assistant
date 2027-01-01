@@ -179,3 +179,9 @@ select {
   border-radius: 50%;
   vertical-align: -0.1rem;
 }
+
+.fixture { padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; }
+.d1, .d2 { background: var(--green); color: var(--bg); }
+.d3 { background: #C9D6D0; color: var(--bg); }
+.d4 { background: #FDA4AF; color: var(--bg); }
+.d5 { background: #B4233C; color: #FFFFFF; }

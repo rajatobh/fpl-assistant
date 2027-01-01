@@ -69,6 +69,17 @@ async function loadPlayers() {
     kit.className = "kit";
     kit.style.background = `linear-gradient(90deg, ${first} 50%, ${second} 50%)`;
     row.cells[1].prepend(kit);
+    const nextCell = row.insertCell();
+    
+    if (p.next_fixture) {
+      const { opponent, venue, difficulty } = p.next_fixture;
+      const fixture = document.createElement("span");
+      fixture.className = `fixture d${difficulty}`;
+      fixture.textContent = `${opponent} (${venue}) ${difficulty}`;
+      nextCell.append(fixture);
+    } else {
+      nextCell.textContent = "-";
+    }
 
     if (p.status !== "a" && p.news) {
       const news = document.createElement("small");
