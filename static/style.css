@@ -169,3 +169,13 @@ select {
 
 @keyframes pulse { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .typing i { animation: none; } }
+
+.kit {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.6rem;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  vertical-align: -0.1rem;
+}

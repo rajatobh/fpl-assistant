@@ -1,5 +1,27 @@
 const LIMIT = 20;
 let offset = 0;
+const TEAM_COLORS = {
+  "Arsenal": ["#EF0107", "#FFFFFF"],
+  "Aston Villa": ["#670E36", "#95BFE5"],
+  "Bournemouth": ["#DA291C", "#000000"],
+  "Brentford": ["#E30613", "#FFFFFF"],
+  "Brighton": ["#0057B8", "#FFFFFF"],
+  "Chelsea": ["#034694", "#034694"],
+  "Coventry City": ["#59CBE8", "#59CBE8"],
+  "Crystal Palace": ["#1B458F", "#C4122E"],
+  "Everton": ["#003399", "#FFFFFF"],
+  "Fulham": ["#FFFFFF", "#000000"],
+  "Hull City": ["#F18A01", "#000000"],
+  "Ipswich Town": ["#0044A9", "#FFFFFF"],
+  "Leeds": ["#FFFFFF", "#FFCD00"],
+  "Liverpool": ["#C8102E", "#C8102E"],
+  "Man City": ["#6CABDD", "#6CABDD"],
+  "Man Utd": ["#DA291C", "#FBE122"],
+  "Newcastle": ["#000000", "#FFFFFF"],
+  "Nott'm Forest": ["#DD0000", "#FFFFFF"],
+  "Spurs": ["#FFFFFF", "#132257"],
+  "Sunderland": ["#EB172B", "#FFFFFF"]
+};
 
 const position = document.getElementById("position");
 const maxPrice = document.getElementById("max-price");
@@ -42,6 +64,11 @@ async function loadPlayers() {
     badge.className = `badge ${p.position}`;
     badge.textContent = p.position;
     row.cells[2].append(badge);
+    const [first, second] = TEAM_COLORS[p.team] ?? ["#9DB3AA", "#9DB3AA"];
+    const kit = document.createElement("span");
+    kit.className = "kit";
+    kit.style.background = `linear-gradient(90deg, ${first} 50%, ${second} 50%)`;
+    row.cells[1].prepend(kit);
 
     if (p.status !== "a" && p.news) {
       const news = document.createElement("small");
