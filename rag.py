@@ -117,7 +117,7 @@ Each row is from that team's point of view. Only use a team's own row when descr
 
 Question: {question}
 
-Answer in under 150 words, based only on the data provided."""
+Answer in under 150 words, based only on the data provided. Use plain text with no Markdown."""
             }
         ]
     )

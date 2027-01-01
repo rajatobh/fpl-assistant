@@ -107,3 +107,21 @@ select {
   background-repeat: no-repeat;
   background-position: right 0.9rem center;
 }
+
+.chat {
+  margin-bottom: 2rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.chat h2 { margin: 0 0 1rem; font-size: 1.1rem; }
+
+#messages { display: flex; flex-direction: column; gap: 0.75rem; max-height: 400px; overflow-y: auto; }
+
+.message { max-width: 85%; margin: 0; padding: 0.75rem 1rem; border-radius: 12px; line-height: 1.5; white-space: pre-wrap; }
+.message.user { align-self: flex-end; background: var(--green); color: var(--bg); }
+.message.assistant { align-self: flex-start; background: var(--bg); }
+
+#chat-form { display: flex; gap: 0.75rem; margin-top: 1rem; }
+#question { flex: 1; min-width: 0; background: var(--bg); }

@@ -69,3 +69,45 @@ nameSearch.addEventListener("input", () => {
 });
 
 loadPlayers();
+
+// Chat
+const chatForm = document.getElementById("chat-form");
+const questionInput = document.getElementById("question");
+const askButton = document.getElementById("ask");
+const messages = document.getElementById("messages");
+
+function addMessage(text, type) {
+  const message = document.createElement("p");
+  message.className = `message ${type}`;
+  message.textContent = text;
+  messages.append(message);
+  messages.scrollTop = messages.scrollHeight;
+  return message;
+}
+
+chatForm.addEventListener("submit", async (event) => {
+  event.preventDefault(); // stops the page reloading
+  const question = questionInput.value.trim();
+  if (question.length < 3) return;
+
+  addMessage(question, "user");
+  const reply = addMessage("Thinking...", "assistant");
+  questionInput.value = "";
+  askButton.disabled = true;
+
+  try {
+    const response = await fetch("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question })
+    });
+    if (!response.ok) throw new Error(`Status ${response.status}`);
+    reply.textContent = (await response.json()).answer;
+  } catch (error) {
+    console.error(error);
+    reply.textContent = "Sorry, something went wrong. Please try again.";
+  }
+
+  askButton.disabled = false;
+  messages.scrollTop = messages.scrollHeight;
+});

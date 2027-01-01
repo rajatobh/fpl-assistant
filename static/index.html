@@ -8,7 +8,15 @@
 </head>
 <body>
   <h1>FPL Assistant</h1>
-
+  <section class="chat">
+    <h2>Ask the Assistant</h2>
+    <div id="messages" aria-live="polite"></div>
+    <form id="chat-form">
+        <input id="question" minlength="3" maxlength="300" required autocomplete="off"
+            placeholder="Ask a question" aria-label="Your question">
+      <button id="ask">Ask</button>
+    </form>
+  </section>
   <div class="filters">
     <input id="name" type="search" placeholder="Search players" aria-label="Search players">
     <select id="position" aria-label="Position">
