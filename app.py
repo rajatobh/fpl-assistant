@@ -1,6 +1,7 @@
 import anthropic
 import unicodedata
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
+from limits import check_ask_limit
 from api import get_bootstrap_data, get_player_history, get_fixtures
 from database import create_tables, add_to_watchlist, get_watchlist, remove_from_watchlist
 from pydantic import BaseModel, Field
@@ -181,7 +182,7 @@ def get_history(player_id: int):
 class Question(BaseModel):
     question: str = Field(min_length=3, max_length=300)
 
-@app.post("/ask")
+@app.post("/ask", dependencies=[Depends(check_ask_limit)])
 def ask_assistant(body: Question):
     players, positions, teams = load_data()
     fixtures_text = build_fixtures_text(get_fixtures(), teams)

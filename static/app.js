@@ -161,14 +161,16 @@ chatForm.addEventListener("submit", async (event) => {
   questionInput.value = "";
   askButton.disabled = true;
 
-  try {
+try {
     const response = await fetch("/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question })
     });
-    if (!response.ok) throw new Error(`Status ${response.status}`);
-    reply.textContent = (await response.json()).answer;
+    const data = await response.json();
+    if (response.status === 429) reply.textContent = data.detail;
+    else if (!response.ok) throw new Error(`Status ${response.status}`);
+    else reply.textContent = data.answer;
   } catch (error) {
     console.error(error);
     reply.textContent = "Sorry, something went wrong. Please try again.";
