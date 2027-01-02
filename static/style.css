@@ -174,9 +174,9 @@ select {
   display: inline-block;
   width: 0.9rem;
   height: 0.9rem;
-  margin-right: 0.6rem;
-  border: 1px solid var(--muted);
+  margin-right: 0.7rem;
   border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(232, 240, 236, 0.8);
   vertical-align: -0.1rem;
 }
 
