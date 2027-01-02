@@ -28,6 +28,7 @@ const maxPrice = document.getElementById("max-price");
 const sortBy = document.getElementById("sort-by");
 const order = document.getElementById("order");
 const nameSearch = document.getElementById("name");
+const watchlistOnly = document.getElementById("watchlist-only");
 const prev = document.getElementById("prev");
 const next = document.getElementById("next");
 const pageInfo = document.getElementById("page-info");
@@ -37,6 +38,7 @@ async function loadPlayers() {
   if (position.value) params.set("position", position.value);
   if (maxPrice.value) params.set("max_price", maxPrice.value);
   if (nameSearch.value.trim()) params.set("name", nameSearch.value.trim());
+  if (watchlistOnly.checked) params.set("watchlist", "true");
 
   const response = await fetch(`/players?${params}`);
   if (!response.ok) {
@@ -59,6 +61,24 @@ async function loadPlayers() {
       row.insertCell().textContent = value;
     }
     row.cells[sortedColumn].classList.add("sorted");
+
+        // Watchlist star
+    const star = document.createElement("button");
+    star.className = "star";
+    star.setAttribute("aria-label", `Save ${p.name} to watchlist`);
+    const drawStar = () => {
+      star.textContent = p.saved ? "★" : "☆";
+      star.setAttribute("aria-pressed", p.saved);
+    };
+    drawStar();
+    star.addEventListener("click", async () => {
+      const response = await fetch(`/watchlist/${p.id}`, { method: p.saved ? "DELETE" : "POST" });
+      if (!response.ok) return;
+      p.saved = !p.saved;
+      if (watchlistOnly.checked) loadPlayers();
+      else drawStar();
+    });
+    row.cells[0].prepend(star);
 
     // Position badge
     const badge = document.createElement("span");
@@ -99,7 +119,7 @@ async function loadPlayers() {
   next.disabled = last >= data.total;
 }
 
-for (const filter of [position, maxPrice, sortBy, order]) {
+for (const filter of [position, maxPrice, sortBy, order, watchlistOnly]) {
   filter.addEventListener("change", () => { offset = 0; loadPlayers(); });
 }
 prev.addEventListener("click", () => { offset -= LIMIT; loadPlayers(); });

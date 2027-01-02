@@ -44,7 +44,7 @@ uvicorn app:app --reload
 | GET | /players/search | Search players by name |
 | GET | /players/{id}/history | Player gameweek history |
 | GET | /watchlist | View watchlist |
-| POST | /watchlist | Add player to watchlist |
+| POST | /watchlist/{id} | Add player to watchlist |
 | DELETE | /watchlist/{id} | Remove player from watchlist |
 | GET | /players/{id} | Get one player's details |
 | POST | /ask | Ask the AI assistant a question |

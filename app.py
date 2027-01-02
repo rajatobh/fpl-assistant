@@ -69,12 +69,15 @@ def get_players(
     max_price: float = None,
     sort_by: str = None,
     order: Literal["asc", "desc"] = "desc",
+    watchlist: bool = False,
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0)
 ):
     players, positions, teams = load_data()
     results = [format_player(p, positions, teams) for p in players]
-
+    saved_ids = {row[1] for row in get_watchlist()}
+    if watchlist:
+        results = [p for p in results if p['id'] in saved_ids]
     if name:
         results = [p for p in results if normalize(name) in normalize(p['name'])]
     if position:
@@ -88,6 +91,7 @@ def get_players(
     upcoming = load_upcoming_fixtures(teams)
     for p in page:
         p["fixtures"] = upcoming[p["team"]]
+        p["saved"] = p["id"] in saved_ids
 
     return {
         "total": len(results),
@@ -103,14 +107,6 @@ def get_top_players(position: str, limit: int = Query(10, ge=1, le=100)):
     results = [p for p in results if p['position'] == position.upper()]
     results.sort(key=lambda p: p['points'], reverse=True)
     return {"position": position.upper(), "players": results[:limit]}
-
-class WatchlistPlayer (BaseModel):
-    player_id: int
-    name: str
-    team: str
-    position: str
-    price: float
-    points: int
 
 @app.get("/watchlist")
 def view_watchlist():
@@ -128,15 +124,16 @@ def view_watchlist():
         })
     return {"count": len(result), "players": result}
 
-@app.post("/watchlist")
-def add_player_to_watchlist(player: WatchlistPlayer):
-    add_to_watchlist(player.player_id, player.name, player.team, player.position, player.price, player.points)
-    return {"message": f"{player.name} added to watchlist!"}
+@app.post("/watchlist/{player_id}")
+def add_player_to_watchlist(player_id: int):
+    player = get_player(player_id)  # returns a 404 if the player doesn't exist
+    add_to_watchlist(player_id, player["name"], player["team"], player["position"], player["price"], player["points"])
+    return {"message": f"{player['name']} added to watchlist!"}
 
 @app.delete("/watchlist/{player_id}")
-def remove_player_from_watchlist(player_id: int, player_name: str):
+def remove_player_from_watchlist(player_id: int):
     remove_from_watchlist(player_id)
-    return {"message": f"{player_name} removed from watchlist!"}
+    return {"message": "Player removed from watchlist!"}
 
 @app.get("/players/search")
 def search_players(name: str):
